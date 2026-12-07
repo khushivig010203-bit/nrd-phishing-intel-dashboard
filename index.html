@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Phishing Intelligence Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#e9eae0;--ink:#14213d;--mut:#5d6579;--card:#f4f4ec;--ln:#d2d4c4;--pur:#5b3fd0;--teal:#1f8a8a;--org:#d9822b;--red:#b83a2e;--grn:#3a8f5c;--blu:#3b6ea5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,sans-serif}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.1;letter-spacing:-.01em} 
+h2{font-size:22px;margin-bottom:4px}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+section{margin-top:40px}
+.sub{color:var(--mut);margin:0 0 14px;max-width:70ch}
+code,.dm{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.safe{display:inline-block;margin-top:12px;padding:6px 12px;border:1px solid var(--pur);border-radius:8px;color:var(--pur);font-size:13px}
+.drop{margin-top:18px;border:2px dashed var(--pur);border-radius:14px;padding:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:#f4f4ec88}
+.drop.on{background:#5b3fd01a}
+button,select,input[type=search]{font:inherit;color:var(--ink);background:#fbfbf6;border:1px solid var(--ln);border-radius:8px;padding:7px 11px}
+button{cursor:pointer}button:hover{border-color:var(--pur)}button.p{background:var(--pur);color:#fff;border-color:var(--pur)}
+:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+.hero{margin-top:26px;background:var(--card);border-radius:18px;padding:22px;box-shadow:0 1px 3px #14213d1a}
+.stack{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:14px 0 8px;background:var(--ln)}
+.stack i{display:block;height:100%;min-width:2px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:20px;border-top:1px solid var(--ln)}
+.kpi{padding:14px 12px;border-bottom:1px solid var(--ln);border-right:1px solid var(--ln)}
+.kpi b{display:block;font:700 28px Fraunces,Georgia,serif}.kpi span{font-size:12.5px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 1px 3px #14213d1a;min-width:0}
+.br{display:grid;grid-template-columns:minmax(90px,150px) 1fr 54px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt{background:#14213d12;border-radius:6px;height:14px;overflow:hidden}.bt i{display:block;height:100%;border-radius:6px}.br b{text-align:right}
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--ln);background:#fbfbf6}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top}
+th{cursor:pointer;white-space:nowrap;background:#ecece2;position:sticky;top:0}
+table.cp td,table.cp th{padding:3px 8px}
+tr[data-id]{cursor:pointer}tr[data-id]:hover{background:#5b3fd00d}
+.det td{background:#f0efe6;color:#33405f}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;margin:1px 3px 1px 0;background:#14213d12;white-space:nowrap}
+.Critical{background:var(--red);color:#fff}.High{background:var(--org);color:#fff}.Medium{background:#e9c46a}.Low{background:#bfd8c6}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.mut{color:var(--mut);font-size:12.5px}
+.donut{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.donut svg{width:170px;height:170px;transform:rotate(-90deg)}
+.cl{border-left:4px solid var(--pur);padding:6px 12px;margin:8px 0;background:#fbfbf6;border-radius:0 10px 10px 0}
+textarea{width:100%;height:110px;font:12px ui-monospace,monospace;border:1px solid var(--ln);border-radius:8px;padding:8px;margin-top:8px}
+ul{padding-left:18px;margin:6px 0}li{margin:4px 0}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.br{grid-template-columns:90px 1fr 46px}}
+</style></head><body><main>
+<header>
+<h1>Daily Phishing Intelligence Dashboard</h1>
+<p class="sub">Passive lexical analysis of a newly registered domain (NRD) list: brand references, industries, free infrastructure, naming patterns and a transparent 0 to 100 review score. Nothing is resolved, fetched or opened.</p>
+<div class="dm">Analysis date: <span id="adate"></span> &nbsp;|&nbsp; Dataset: <span id="fname">demo sample</span></div>
+<div class="safe">All domains are shown defanged as plain text. There are no links to any domain anywhere on this page.</div>
+<div class="drop" id="drop"><b>Drop your daily NRD .txt here</b><input type="file" id="file" accept=".txt,.csv,.list,text/plain"><button id="demo">Load demo sample</button><button id="mode">Showing: counts</button></div>
+</header>
+<div class="hero"><div id="heroText"></div><div class="stack" id="stack"></div><div class="leg" id="leg"></div><div class="kpis" id="kpis"></div></div>
+
+<section><h2>Executive intelligence summary</h2><div class="card" id="exec"></div></section>
+<section><h2>Brand targeting overview</h2><p class="sub">Brand references are inferred from naming only. Exact means the brand string appears; inferred means a likely typo or look-alike character substitution.</p>
+<div class="card"><div id="brandBars"></div></div><div style="margin-top:14px" id="brandTbl"></div></section>
+<section><h2>Industry distribution</h2><div class="card donut"><div id="donut"></div><div id="indList" style="flex:1;min-width:240px"></div></div></section>
+<section><h2>Free hosting and infrastructure exposure</h2><p class="sub">Exposure or abuse potential only. Many legitimate sites use these platforms, so a match is not confirmed abuse.</p><div id="infraTbl"></div></section>
+<section class="grid"><div><h2>TLD distribution</h2><p class="sub">Highlighted TLDs are ones often seen in low-cost bulk registrations.</p><div class="card" id="tldBars"></div></div>
+<div><h2>Suspicious keywords</h2><p class="sub">Grouped by theme, ranked by frequency.</p><div class="card" id="kwBars"></div></div></section>
+<section><h2>Risk distribution</h2><div class="card"><div id="riskBars"></div><p class="mut">The score is a lexical prioritization heuristic for analyst review. It is not proof that any domain is malicious, active or hosting phishing content. Scoring: brand match (up to 30), brand plus action keyword (15), keyword themes (up to 24), free infrastructure (12), brand left of the registrable domain (12), multi-brand (10), hyphens or deep subdomains (up to 14), unusual TLD (6), random-looking token (6), high-risk industry (5).</p></div></section>
+<section><h2>Top priority domains</h2><p class="sub">Medium risk and above. Click a row to expand the rationale. Click a header to sort.</p><div class="ctl"><input type="search" id="pq" placeholder="Search priority domains"></div><div id="pri"></div></section>
+<section><h2>All-domain explorer</h2><div class="ctl" id="filters"></div>
+<div class="ctl"><input type="search" id="eq" placeholder="Search all domains"><button id="reset">Reset filters</button><button id="compact">Compact view</button><button id="csv">Export visible to CSV</button><button id="copy">Copy selected (or visible)</button></div>
+<div id="exp"></div><div id="outbox"></div></section>
+<section><h2>Pattern and cluster analysis</h2><p class="sub">Suspected lexical clusters only. Similar names do not confirm shared ownership or a coordinated campaign.</p><div id="clusters"></div>
+<div class="grid" style="margin-top:14px"><div class="card"><b>Common prefixes</b><div id="pre"></div></div><div class="card"><b>Common suffixes</b><div id="suf"></div></div><div class="card"><b>Common token pairs</b><div id="pair"></div></div></div></section>
+<section><h2>What this dataset tells us</h2><div class="card" id="take"></div></section>
+<section><h2>Method and limits</h2><div class="card"><ul>
+<li>Parsing removes protocols, paths, ports and wildcard prefixes, refangs [.] forms, lowercases and deduplicates. Anything uncertain is listed as malformed, never silently dropped.</li>
+<li>Brand matching uses a built-in dictionary (about 70 brands). It will miss brands not in the dictionary and may flag coincidental matches, which is why confidence is shown.</li>
+<li>No WHOIS, DNS, certificate, hosting, geolocation or reputation data is used or inferred. Activity and content are unknown.</li>
+</ul></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),df=h=>h.replace(/\./g,'[.]');
+const COL={Critical:'#b83a2e',High:'#d9822b',Medium:'#e9c46a',Low:'#9cc7a8'};
+const BR=[['PayPal','Fintech and payments','paypal paypai'],['Microsoft','Technology','microsoft office365 outlook onedrive sharepoint msoffice'],['Google','Technology','google gmail gdrive'],['Apple','Technology','apple icloud appleid'],['Amazon','E-commerce','amazon amzn'],['Netflix','Entertainment','netflix'],['Facebook / Meta','Social media','facebook meta fbook'],['Instagram','Social media','instagram'],['WhatsApp','Social media','whatsapp'],['LinkedIn','Social media','linkedin'],['Telegram','Social media','telegram'],['X / Twitter','Social media','twitter'],['TikTok','Social media','tiktok'],['Dropbox','Cloud and hosting','dropbox'],['DocuSign','Professional services','docusign'],['Adobe','Technology','adobe'],['Zoom','Email and collaboration','zoom'],['Slack','Email and collaboration','slack'],['GitHub','Technology','github'],['Cloudflare','Cloud and hosting','cloudflare'],['GoDaddy','Cloud and hosting','godaddy'],['DHL','Logistics and shipping','dhl'],['FedEx','Logistics and shipping','fedex'],['UPS','Logistics and shipping','ups'],['USPS','Logistics and shipping','usps'],['India Post','Logistics and shipping','indiapost'],['Royal Mail','Logistics and shipping','royalmail'],['HDFC Bank','Banking and financial services','hdfc'],['ICICI Bank','Banking and financial services','icici'],['SBI','Banking and financial services','sbi sbiyono'],['Axis Bank','Banking and financial services','axisbank'],['Kotak','Banking and financial services','kotak'],['Chase','Banking and financial services','chase'],['Wells Fargo','Banking and financial services','wellsfargo'],['Bank of America','Banking and financial services','bankofamerica bofa'],['Citi','Banking and financial services','citibank'],['HSBC','Banking and financial services','hsbc'],['Barclays','Banking and financial services','barclays'],['Paytm','Fintech and payments','paytm'],['PhonePe','Fintech and payments','phonepe'],['Google Pay','Fintech and payments','gpay'],['Visa','Fintech and payments','visa'],['Mastercard','Fintech and payments','mastercard'],['Binance','Cryptocurrency','binance'],['Coinbase','Cryptocurrency','coinbase'],['MetaMask','Cryptocurrency','metamask'],['Ledger','Cryptocurrency','ledger'],['Trust Wallet','Cryptocurrency','trustwallet'],['Kraken','Cryptocurrency','kraken'],['Jio','Telecommunications','jio'],['Airtel','Telecommunications','airtel'],['Vodafone','Telecommunications','vodafone'],['Verizon','Telecommunications','verizon'],['AT&T','Telecommunications','att'],['eBay','E-commerce','ebay'],['Flipkart','E-commerce','flipkart'],['Walmart','Retail','walmart'],['Shopify','E-commerce','shopify'],['Steam','Gaming','steam steampowered'],['Roblox','Gaming','roblox'],['Epic Games','Gaming','epicgames'],['Booking.com','Travel and hospitality','booking'],['Airbnb','Travel and hospitality','airbnb'],['IRCTC','Travel and hospitality','irctc'],['Income Tax India','Government','incometax'],['IRS','Government','irs'],['HMRC','Government','hmrc'],['EPFO','Government','epfo'],['Aadhaar / UIDAI','Government','aadhaar uidai'],['Tesla','Automotive','tesla'],['Spotify','Entertainment','spotify']];
+const HIRISK=new Set(['Banking and financial services','Fintech and payments','Cryptocurrency','Email and collaboration','Government']);
+const INFRA=[['pages.dev','Cloudflare Pages','Static site hosting'],['workers.dev','Cloudflare Workers','Cloud application platform'],['github.io','GitHub Pages','Static site hosting'],['netlify.app','Netlify','Static site hosting'],['vercel.app','Vercel','Developer hosting platform'],['web.app','Firebase Hosting','Developer hosting platform'],['firebaseapp.com','Firebase Hosting','Developer hosting platform'],['blogspot.com','Blogger','Blog hosting'],['wixsite.com','Wix','Website builder'],['weebly.com','Weebly','Website builder'],['wordpress.com','WordPress.com','Blog hosting'],['000webhostapp.com','000webhost','Free hosting'],['glitch.me','Glitch','Developer hosting platform'],['replit.app','Replit','Developer hosting platform'],['repl.co','Replit','Developer hosting platform'],['onrender.com','Render','Cloud application platform'],['surge.sh','Surge','Temporary deployment'],['herokuapp.com','Heroku','Cloud application platform'],['azurewebsites.net','Azure App Service','Cloud application platform'],['myshopify.com','Shopify','Website builder'],['webflow.io','Webflow','Website builder'],['carrd.co','Carrd','Website builder'],['duckdns.org','DuckDNS','Dynamic DNS'],['no-ip.org','No-IP','Dynamic DNS'],['ddns.net','No-IP / DDNS','Dynamic DNS'],['hopto.org','No-IP / DDNS','Dynamic DNS'],['ngrok.io','ngrok','Temporary tunnel'],['ngrok-free.app','ngrok','Temporary tunnel'],['s3.amazonaws.com','AWS S3','Free file hosting / cloud storage']];
+const SHORT=['bit.ly','tinyurl.com','cutt.ly','is.gd','rb.gy','t.ly'];
+const SFX2=new Set('co.uk org.uk com.au net.au co.in org.in net.in com.br co.jp com.cn com.mx co.za com.tr com.sg com.hk gov.in ac.in edu.in'.split(' '));
+const KW={'Login and auth':'login signin logon auth sso otp 2fa mfa','Account and verification':'verify verification verified confirm account myaccount recovery unlock suspended locked kyc','Security':'secure security alert warning protect antivirus firewall','Support':'support helpdesk help customer service care contact','Payment and billing':'payment billing invoice pay refund bill checkout receipt tax','Wallet and crypto':'wallet airdrop claim token crypto swap staking','Delivery and parcel':'track tracking parcel delivery shipment package courier','Documents and cloud':'document docs share shared secure-file drive cloud webmail mailbox','Update and urgency':'update upgrade renew expire urgent action required notice','HR and rewards':'job jobs career hiring bonus reward gift free prize'};
+const KWMAP={};for(const c in KW)KW[c].split(' ').forEach(w=>KWMAP[w]=c);
+const RISKTLD=new Set('top xyz icu click shop online site live cfd sbs vip rest buzz cyou support lol work gdn mom quest bond help link cam monster'.split(' '));
+const ACT=new Set(['Login and auth','Account and verification','Security','Payment and billing','Wallet and crypto','Update and urgency']);
+let D=[],META={},mode='n',SEL=new Set(),F={};
+function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}return p[b.length]}
+function norm(l){let s=l.trim().toLowerCase();if(!s)return null;s=s.replace(/\[\.\]|\(\.\)|\{\.\}|\[dot\]/g,'.').replace(/\[:\]/g,':').replace(/^hxxps?:?\/\//,'').replace(/^[a-z]+:\/\//,'').replace(/^\*\./,'');s=s.split(/[\/?#\s,;]/)[0].replace(/:\d+$/,'').replace(/\.$/,'');return s}
+const VALID=/^(?=.{4,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)+[a-z0-9-]{2,24}$/;
+function split(h){for(const [s,n,c] of INFRA)if(h.endsWith('.'+s)){const b=h.slice(0,-s.length-1).split('.'),name=b.pop();return{name,sub:b.join('.'),sfx:s,tld:s.split('.').pop(),infra:{name:n,cat:c}}}
+if(SHORT.includes(h))return{name:h.split('.')[0],sub:'',sfx:h.split('.')[1],tld:h.split('.')[1],infra:{name:h,cat:'URL shortener'}};
+const p=h.split('.'),l2=p.slice(-2).join('.'),n=SFX2.has(l2)?2:1,sfx=p.slice(-n).join('.');return{name:p[p.length-n-1]||p[0],sub:p.slice(0,Math.max(0,p.length-n-1)).join('.'),sfx,tld:sfx,infra:null}}
+function band(s){return s>=80?'Critical':s>=60?'High':s>=35?'Medium':'Low'}
+function analyze(host){const sp=split(host),txt=(sp.sub?sp.sub+'.':'')+sp.name,flat=txt.replace(/[^a-z0-9]/g,''),toks=txt.split(/[^a-z0-9]+/).filter(Boolean),nt=sp.name.split('-').filter(Boolean);
+const lt=flat.replace(/0/g,'o').replace(/1/g,'l').replace(/3/g,'e').replace(/5/g,'s').replace(/rn/g,'m'),M=[];
+for(const [b,ind,keys] of BR)for(const k of keys.split(' ')){let s=0,t='';
+if(k.length>=5&&flat.includes(k)){s=3;t='exact'}else if(k.length<5&&toks.includes(k)){s=1;t='exact (short token)'}
+else if(k.length>=5&&lt.includes(k)){s=2;t='inferred (character substitution)'}
+else if(k.length>=6&&toks.some(x=>Math.abs(x.length-k.length)<=1&&lev(x,k)==1)){s=2;t='inferred (possible typo)'}
+if(s){M.push({b,ind,s,t,k});break}}
+M.sort((a,b)=>b.s-a.s||b.k.length-a.k.length);const m=M[0]||null,kws=[],seen=new Set();
+for(const w in KWMAP){if(seen.has(w))continue;if((w.length>=5&&flat.includes(w))||toks.includes(w)){kws.push({w,c:KWMAP[w]});seen.add(w)}}
+const cats=[...new Set(kws.map(x=>x.c))],hy=(host.match(/-/g)||[]).length,I=[];let sc=0;
+const act=cats.some(c=>ACT.has(c));
+if(m){sc+=m.s==3?30:m.s==2?20:8;I.push('Brand: '+m.b+' ('+m.t+')');if(act){sc+=15;I.push('Brand plus action keyword')}
+if(sp.sub&&sp.sub.replace(/[^a-z0-9]/g,'').includes(m.k)&&!sp.name.includes(m.k)){sc+=12;I.push('Brand left of registrable domain')}
+if(HIRISK.has(m.ind)){sc+=5;I.push('High-risk sector')}if(M.length>1&&new Set(M.map(x=>x.b)).size>1){sc+=10;I.push('Multiple brands')}
+if(/\d{2,4}$/.test(sp.name))sc+=4}
+if(cats.length){sc+=Math.min(24,cats.length*8);I.push('Keywords: '+kws.map(x=>x.w).join(', '))}
+if(sp.infra){sc+=sp.infra.cat=='Dynamic DNS'?17:12;I.push('Infrastructure: '+sp.infra.name)}
+if(hy>=3){sc+=8;I.push(hy+' hyphens')}else if(hy==2){sc+=4;I.push('2 hyphens')}
+if(host.split('.').length>=5||host.length>45){sc+=6;I.push('Long or deep hostname')}
+if(RISKTLD.has(sp.tld)){sc+=6;I.push('Unusual TLD .'+sp.tld)}
+if(nt.some(t=>(t.length>=12&&(t.match(/[aeiou]/g)||[]).length/t.length<.2)||/[a-z]\d{3,}|\d{3,}[a-z]/.test(t)&&t.length>=8)){sc+=6;I.push('Random-looking token')}
+sc=Math.min(100,sc);const conf=!m?'Unknown':m.s==3&&act?'High':m.s==3||(m.s==2&&act)?'Medium':'Low';
+const note=m?(m.s==3?'Contains the string "'+m.k+'"':'Possible look-alike of "'+m.k+'"')+(act?' with action wording':'')+'. ':'No defensible brand reference. ';
+return{host,root:sp.name+'.'+sp.sfx,name:sp.name,sub:sp.sub,tld:sp.tld,nt,infra:sp.infra,brand:m?m.b:'Unknown / No clear brand',ind:m?m.ind:'Other',conf,match:m?m.t:'none',kws,cats,score:sc,band:band(sc),I,
+note:note+'Lexical score only; activity and content are unknown.'}}
+function load(text,name){const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean),seen=new Set(),bad=[];let dup=0;D=[];
+for(const l of lines){const h=norm(l);if(!h||!VALID.test(h)){bad.push(l);continue}if(seen.has(h)){dup++;continue}seen.add(h);D.push(analyze(h))}
+META={raw:lines.length,dup,bad,name};SEL.clear();F={};$('#fname').textContent=name;$('#adate').textContent=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});render()}
+const pct=(c,t)=>t?(c/t*100).toFixed(1)+'%':'0%',val=(c,t)=>mode=='n'?c:pct(c,t);
+const cnt=a=>{const m={};a.forEach(k=>m[k]=(m[k]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function bars(el,items,total,color,hl){const mx=Math.max(1,...items.map(i=>i[1]));el.innerHTML=items.map(([l,c,t])=>`<div class="br" title="${esc(t||l)}: ${c} (${pct(c,total)})"><span class="bl">${esc(l)}</span><span class="bt"><i style="width:${c/mx*100}%;background:${hl&&hl(l)||color}"></i></span><b>${val(c,total)}</b></div>`).join('')||'<p class="mut">No data.</p>'}
+function mk(host,cfg){const st={k:cfg.k,dir:-1,open:new Set(),cp:false},api={vis:[],st};
+api.render=()=>{const key=cfg.cols.find(c=>c[0]==st.k);let r=cfg.rows().slice().sort((a,b)=>{const x=key[3](a),y=key[3](b);return(x>y?1:x<y?-1:0)*st.dir});api.vis=r;const sh=r.slice(0,cfg.max||400);
+host.innerHTML=`<div class="tw" style="max-height:620px"><table class="${st.cp?'cp':''}"><thead><tr>${cfg.sel?'<th></th>':''}${cfg.cols.map(c=>`<th data-k="${c[0]}">${c[1]}${st.k==c[0]?(st.dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${sh.map(d=>`<tr data-id="${esc(d.host)}">${cfg.sel?`<td><input type="checkbox" class="sel" data-h="${esc(d.host)}" ${SEL.has(d.host)?'checked':''} aria-label="select"></td>`:''}${cfg.cols.map(c=>`<td>${c[2](d)}</td>`).join('')}</tr>${st.open.has(d.host)?`<tr class="det"><td colspan="${cfg.cols.length+(cfg.sel?1:0)}"><b>Rationale:</b> ${esc(d.note)}<br><b>Match type:</b> ${esc(d.match)} &nbsp; <b>Indicators:</b> ${d.I.map(esc).join('; ')||'none'}</td></tr>`:''}`).join('')||'<tr><td colspan="99">No matching domains.</td></tr>'}</tbody></table></div><p class="mut">${r.length} rows${r.length>sh.length?' (showing first '+sh.length+')':''}</p>`};
+host.onclick=e=>{const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;st.dir=st.k==k?-st.dir:1;st.k=k;api.render();return}
+if(e.target.classList.contains('sel')){e.target.checked?SEL.add(e.target.dataset.h):SEL.delete(e.target.dataset.h);return}
+const tr=e.target.closest('tr[data-id]');if(tr){const h=tr.dataset.id;st.open.has(h)?st.open.delete(h):st.open.add(h);api.render()}};return api}
+const chips=a=>a.map(x=>`<span class="chip">${esc(x)}</span>`).join('');
+const dcell=d=>`<code>${esc(df(d.host))}</code>`;
+const baseCols=[['host','Defanged domain',dcell,d=>d.host],['score','Score',d=>`<b>${d.score}</b>`,d=>d.score],['band','Band',d=>`<span class="chip ${d.band}">${d.band}</span>`,d=>d.score],['brand','Suspected brand',d=>esc(d.brand),d=>d.brand],['ind','Industry',d=>esc(d.ind),d=>d.ind],['infra','Infrastructure',d=>d.infra?esc(d.infra.name+' ('+d.infra.cat+')'):'Standard registration',d=>d.infra?d.infra.name:''],['I','Indicators',d=>chips(d.I.slice(0,4)),d=>d.I.length],['conf','Confidence',d=>d.conf,d=>d.conf]];
+let PT,ET,q1='',q2='';
+function hit(d,q){return !q||(d.host+' '+d.brand+' '+d.ind+' '+(d.infra?d.infra.name:'')).toLowerCase().includes(q)}
+function filt(d){return hit(d,q2)&&(!F.brand||d.brand==F.brand)&&(!F.ind||d.ind==F.ind)&&(!F.band||d.band==F.band)&&(!F.tld||d.tld==F.tld)&&(!F.infra||(d.infra?d.infra.name:'None')==F.infra)&&(!F.free||(F.free=='Yes')==!!d.infra)&&(!F.conf||d.conf==F.conf)}
+function render(){const N=D.length,br=D.filter(d=>d.match!='none'),bc=cnt(br.map(d=>d.brand)),ic=cnt(br.map(d=>d.ind)),inf=D.filter(d=>d.infra),tc=cnt(D.map(d=>d.tld)),
+kc=cnt(D.flatMap(d=>d.kws.map(k=>k.w))),bands=['Critical','High','Medium','Low'].map(b=>[b,D.filter(d=>d.band==b).length]),hi=bands[0][1]+bands[1][1];
+const ifc=cnt(inf.map(d=>d.infra.name)),pre=cnt(D.filter(d=>d.nt.length>1).map(d=>d.nt[0])).filter(x=>x[1]>1),suf=cnt(D.filter(d=>d.nt.length>1).map(d=>d.nt[d.nt.length-1])).filter(x=>x[1]>1),
+pair=cnt(D.flatMap(d=>d.nt.slice(1).map((t,i)=>d.nt[i]+'-'+t))).filter(x=>x[1]>1);
+$('#stack').innerHTML=bands.map(([b,c])=>`<i title="${b}: ${c}" style="width:${N?c/N*100:0}%;background:${COL[b]}"></i>`).join('');
+$('#leg').innerHTML=bands.map(([b,c])=>`<span style="--c:${COL[b]}">${b} ${val(c,N)}</span>`).join('');
+$('#heroText').innerHTML=`<h2 style="font-size:26px">${N} unique domains reviewed. ${hi} merit an analyst look first.</h2><p class="sub" style="margin:6px 0 0">${br.length} (${pct(br.length,N)}) carry a possible brand reference; ${inf.length} sit on free or commonly abused infrastructure.</p>`;
+const K=[[N,'Unique domains'],[br.length,'Possible brand-abuse domains'],[bc.length,'Brands referenced'],[ic.length,'Industries affected'],[inf.length,'Free-hosting / free-subdomain'],[hi,'High and critical risk'],[META.dup,'Duplicates removed'],[META.bad.length,'Malformed entries'],[META.raw,'Raw entries']];
+$('#kpis').innerHTML=K.map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+const tb=bc[0],ti=ic[0],tk=kc[0],tt=tc[0],tf=ifc[0];
+$('#exec').innerHTML=`<p>From ${META.raw} raw entries, ${N} unique valid domains were analyzed (${META.dup} duplicates removed, ${META.bad.length} malformed). ${br.length} domains (${pct(br.length,N)}) contain a possible brand reference across ${bc.length} brands and ${ic.length} industries.${tb?` The most referenced brand is ${esc(tb[0])} (${tb[1]}), and the most affected sector is ${esc(ti[0])} (${ti[1]}).`:''}</p><p>${tk?`The most common suspicious keyword is "${esc(tk[0])}" (${tk[1]}). `:''}${tt?`The most common TLD is .${esc(tt[0])} (${tt[1]}). `:''}${tf?`The most common platform is ${esc(tf[0])} (${tf[1]}). `:'No free-hosting platforms were detected. '}${bands[0][1]} domains score Critical and ${bands[1][1]} High. These are lexical review priorities, not confirmed malicious domains, and nothing here shows a domain is live.</p>`;
+bars($('#brandBars'),bc.slice(0,15),N,'var(--pur)');
+const bd={};br.forEach(d=>(bd[d.brand]=bd[d.brand]||[]).push(d));
+$('#brandTbl').innerHTML=`<div class="tw"><table><thead><tr><th>Brand</th><th>Count</th><th>Industry</th><th>Confidence</th><th>Example domains</th><th>Naming pattern</th></tr></thead><tbody>${bc.map(([b,c])=>{const v=bd[b],cf=cnt(v.map(d=>d.conf))[0][0],kk=cnt(v.flatMap(d=>d.kws.map(k=>k.w))).slice(0,3).map(x=>x[0]);return`<tr><td>${esc(b)}</td><td>${c}</td><td>${esc(v[0].ind)}</td><td>${cf}</td><td>${v.slice(0,3).map(d=>`<div><code>${esc(df(d.host))}</code></div>`).join('')}</td><td>${kk.length?'brand + '+esc(kk.join(' / ')):'brand string only'}${v.some(d=>d.match.startsWith('inferred'))?' (includes look-alikes)':''}</td></tr>`}).join('')||'<tr><td colspan=6>No brand references found.</td></tr>'}</tbody></table></div>`;
+const pal=['#5b3fd0','#1f8a8a','#d9822b','#3b6ea5','#b83a2e','#3a8f5c','#8a6fd0','#c4a035','#6a7f9a','#a05a8a'];let off=0;
+$('#donut').innerHTML=`<svg viewBox="0 0 42 42" role="img" aria-label="Industry distribution"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#14213d12" stroke-width="7"/>${ic.map(([k,c],i)=>{const p=c/Math.max(1,br.length)*100,s=`<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${pal[i%10]}" stroke-width="7" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${-off}"><title>${esc(k)}: ${c}</title></circle>`;off+=p;return s}).join('')}</svg>`;
+$('#indList').innerHTML=ic.map(([k,c],i)=>`<div class="br" style="grid-template-columns:14px 1fr 90px"><i style="background:${pal[i%10]};width:12px;height:12px;border-radius:3px"></i><span>${esc(k)}</span><b>${c} / ${pct(c,N)}</b></div>`).join('')||'<p class="mut">No industries inferred.</p>';
+const ip={};inf.forEach(d=>(ip[d.infra.name]=ip[d.infra.name]||[]).push(d));
+$('#infraTbl').innerHTML=`<div class="tw"><table><thead><tr><th>Provider</th><th>Category</th><th>Domains</th><th>% of dataset</th><th>Examples</th><th>Risk relevance</th></tr></thead><tbody>${ifc.map(([p,c])=>{const v=ip[p],cat=v[0].infra.cat;return`<tr><td>${esc(p)}</td><td>${esc(cat)}</td><td>${c}</td><td>${pct(c,N)}</td><td>${v.slice(0,3).map(d=>`<div><code>${esc(df(d.host))}</code></div>`).join('')}</td><td>${/Dynamic|tunnel|shortener|Temporary/i.test(cat)?'Elevated: easy to rotate and hard to attribute':'Free or low-friction deployment; exposure only, not confirmed abuse'}</td></tr>`}).join('')||'<tr><td colspan=6>No free-hosting or free-subdomain platforms detected.</td></tr>'}</tbody></table></div>`;
+bars($('#tldBars'),tc.slice(0,12).map(([k,c])=>['.'+k+(RISKTLD.has(k)?' *':''),c,k]),N,'var(--teal)',l=>l.endsWith('*')?'var(--org)':0);
+bars($('#kwBars'),kc.slice(0,14).map(([k,c])=>[k,c,KWMAP[k]]),N,'var(--blu)');
+bars($('#riskBars'),bands.map(([b,c])=>[b,c]),N,'',l=>COL[l]);
+bars($('#pre'),pre.slice(0,8),N,'var(--pur)');bars($('#suf'),suf.slice(0,8),N,'var(--teal)');bars($('#pair'),pair.slice(0,8),N,'var(--org)');
+const cl=[],grp=(fn,t)=>{const m={};D.forEach(d=>{const k=fn(d);if(k)(m[k]=m[k]||[]).push(d)});for(const k in m)if(m[k].length>=3)cl.push({t,k,v:m[k]})};
+grp(d=>d.match!='none'?d.brand:0,'Shared brand reference');grp(d=>d.nt.length>1&&d.nt[d.nt.length-1].length>2?d.nt[d.nt.length-1]:0,'Shared suffix token');grp(d=>d.nt.length>1&&d.nt[0].length>2?d.nt[0]:0,'Shared prefix token');grp(d=>d.infra?d.infra.name:0,'Shared infrastructure');grp(d=>/\d/.test(d.name)&&d.name.length>5?d.name.replace(/\d+/g,'#'):0,'Numeric-variant pattern');
+cl.sort((a,b)=>b.v.length-a.v.length);
+$('#clusters').innerHTML=cl.slice(0,12).map(c=>`<div class="cl"><b>${esc(c.t)}: ${esc(c.k)}</b> (${c.v.length} domains, suspected lexical cluster)<div>${c.v.slice(0,4).map(d=>`<code>${esc(df(d.host))}</code>`).join(' &nbsp; ')}</div></div>`).join('')||'<p class="mut">No clusters of 3 or more domains were found.</p>';
+const top=D.filter(d=>d.score>=60).sort((a,b)=>b.score-a.score).slice(0,5),mon=kc.slice(0,8).map(x=>x[0]);
+$('#take').innerHTML=`<ul><li><b>What attackers appear to prioritize:</b> ${tb?`names tied to ${esc(tb[0])}${bc[1]?' and '+esc(bc[1][0]):''}, usually combined with ${tk?'"'+esc(tk[0])+'"':'action keywords'}.`:'no clear brand focus is visible in this list.'}</li>
+<li><b>Sectors with the most visible exposure:</b> ${ic.slice(0,3).map(x=>esc(x[0])+' ('+x[1]+')').join(', ')||'none identified'}.</li>
+<li><b>Free infrastructure:</b> ${inf.length?inf.length+' domains ('+pct(inf.length,N)+') use platforms such as '+ifc.slice(0,3).map(x=>esc(x[0])).join(', ')+'. This is exposure only.':'none detected in this list.'}</li>
+<li><b>What defenders should monitor:</b> brand strings left of the registrable domain, brand plus action keyword combinations, and look-alike spellings of high-volume brands.</li>
+<li><b>Manual review first:</b> ${top.length?top.map(d=>'<code>'+esc(df(d.host))+'</code>').join(', '):'no domains reached the High band.'}</li>
+<li><b>Candidate monitoring keywords:</b> ${mon.map(esc).join(', ')||'none'}${bc.length?'; brand terms: '+bc.slice(0,5).map(x=>esc(x[0])).join(', '):''}.</li></ul>`;
+const opt=(id,l,a)=>`<select id="f_${id}" aria-label="${l}"><option value="">${l}: all</option>${a.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`;
+$('#filters').innerHTML=opt('brand','Brand',[...new Set(D.map(d=>d.brand))].sort())+opt('ind','Industry',[...new Set(D.map(d=>d.ind))].sort())+opt('band','Risk band',['Critical','High','Medium','Low'])+opt('tld','TLD',[...new Set(D.map(d=>d.tld))].sort())+opt('infra','Infrastructure',['None',...new Set(inf.map(d=>d.infra.name))].sort())+opt('free','Free hosting',['Yes','No'])+opt('conf','Confidence',['High','Medium','Low','Unknown']);
+PT=mk($('#pri'),{k:'score',cols:baseCols,rows:()=>D.filter(d=>d.score>=35&&hit(d,q1)),max:50});PT.render();
+ET=mk($('#exp'),{k:'score',cols:baseCols,rows:()=>D.filter(filt),sel:1});ET.render()}
+function out(text,label){$('#outbox').innerHTML=`<p class="mut">${label} below. Copied to your clipboard if the browser allows it. Select all and copy if not.</p><textarea id="ta" readonly></textarea>`;const t=$('#ta');t.value=text;t.select();try{navigator.clipboard.writeText(text)}catch(e){}return text}
+$('#filters').onchange=e=>{F[e.target.id.slice(2)]=e.target.value;ET.render()};
+$('#pq').oninput=e=>{q1=e.target.value.toLowerCase();PT.render()};$('#eq').oninput=e=>{q2=e.target.value.toLowerCase();ET.render()};
+$('#reset').onclick=()=>{F={};q2='';$('#eq').value='';document.querySelectorAll('#filters select').forEach(s=>s.value='');SEL.clear();ET.render()};
+$('#compact').onclick=e=>{ET.st.cp=!ET.st.cp;e.target.textContent=ET.st.cp?'Expanded view':'Compact view';ET.render()};
+$('#copy').onclick=()=>out((SEL.size?[...SEL]:ET.vis.map(d=>d.host)).map(df).join('\n'),'Defanged domains');
+$('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',t=['domain_defanged,score,band,brand,industry,infrastructure,confidence,indicators'].concat(ET.vis.map(d=>[df(d.host),d.score,d.band,d.brand,d.ind,d.infra?d.infra.name:'None',d.conf,d.I.join('; ')].map(q).join(','))).join('\n');out(t,'CSV');try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='nrd-visible-rows.csv';a.click()}catch(e){}};
+$('#mode').onclick=e=>{mode=mode=='n'?'p':'n';e.target.textContent='Showing: '+(mode=='n'?'counts':'percentages');render()};
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>load(t,f.name))};
+const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');const f=e.dataTransfer.files[0];if(f)f.text().then(t=>load(t,f.name))};
+const SAMPLE=`paypal-secure-login[.]top
+paypa1-verify-account[.]xyz
+paypal-refund-support[.]online
+PAYPAL-SECURE-LOGIN[.]top
+microsoft-office365-login[.]site
+login-microsoftonline-auth[.]icu
+outlook-webmail-verify[.]click
+hxxps[:]//sharepoint-docs-share[.]live/view/file
+google-drive-shared-doc[.]pages[.]dev
+gmail-account-recovery[.]xyz
+apple-id-locked-support[.]shop
+icloud-unlock-verify[.]top
+amazon-prime-billing-update[.]online
+amzn-refund-claim[.]vip
+netflix-payment-update[.]site
+hdfc-netbanking-kyc-update[.]top
+hdfcbank-secure-login[.]xyz
+icici-kyc-verify[.]click
+sbi-yono-update-kyc[.]icu
+paytm-wallet-refund[.]online
+phonepe-claim-reward[.]vip
+binance-wallet-airdrop-claim[.]xyz
+metamask-wallet-verify[.]top
+coinbase-secure-login[.]workers[.]dev
+trustwallet-claim-airdrop[.]site
+dhl-parcel-tracking-india[.]top
+fedex-delivery-notice[.]click
+indiapost-parcel-track[.]icu
+incometax-refund-claim[.]online
+irctc-ticket-refund[.]shop
+jio-recharge-bonus[.]vip
+airtel-bill-payment-2026[.]xyz
+docusign-secure-document[.]netlify[.]app
+dropbox-shared-file[.]vercel[.]app
+linkedin-job-offer-2026[.]top
+instagram-verify-badge[.]live
+whatsapp-web-login[.]duckdns[.]org
+steam-gift-free-skins[.]online
+bluecedar-landscaping[.]com
+qxzkvbtrmplwq[.]xyz
+fresh-bakery-delhi[.]in
+not a domain line
+# comment line
+`;
+$('#demo').onclick=()=>load(SAMPLE,'demo sample (fabricated strings)');
+load(SAMPLE,'demo sample (fabricated strings)');
+</script></body></html>
