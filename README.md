@@ -6,7 +6,7 @@ locally in your browser. There is no backend, no lookups, and no domain is ever 
 
 **Live demo:** https://khushivig010203-bit.github.io/nrd-phishing-intel-dashboard/
 
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](screenshot/dashboard.png)
 
 ## What it does
 - Normalizes raw NRD lists (refangs, dedupes, flags malformed lines)
